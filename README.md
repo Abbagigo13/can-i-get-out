@@ -2,7 +2,7 @@
 
 **A wallet-aware Solana exitability check that compares a token’s chart price with a fresh, size-specific sell quote.**
 
-> **Project status:** product and engineering documentation / hackathon build plan. This folder contains the product specification and a static share-card wireframe; the functional application has not yet been implemented. Numbers shown in the wireframe are illustrative sample values, not live market data.
+> **Project status:** runnable Phase 0–3 MVP scaffold. The app supports a manual mint-and-amount flow, server-side CoinGecko/Jupiter adapters, quote/reference comparison, and CoinGecko pool context. Wallet selection and share snapshots remain later phases. Numbers shown in the wireframe are illustrative sample values, not live market data.
 
 ## The problem
 
@@ -99,7 +99,25 @@ This is a proposed implementation direction, not a claim that those components a
 
 ## Local setup
 
-The application scaffold does not exist yet, so there are no runnable install or start commands at this stage. The planned setup, required environment variables, and scaffold acceptance checks are documented in [Setup](docs/SETUP.md). Never put a real API key in source control. A placeholder `.env.example` is included; verify and update it when the app scaffold is selected.
+The app requires Node.js 22+ and npm. From a clean checkout:
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open `http://localhost:5173`. The Vite client proxies `/api` requests to the Express API on port 8787. The entry state renders without credentials. To run the checks and production build:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+Set `COINGECKO_API_KEY` for the authenticated CoinGecko plan available to you. Jupiter quote-only requests can run keyless within its current rate limit, but `JUPITER_API_KEY` is recommended for production. The server reads both keys; they are never bundled into the browser. Never put a real key in source control.
 
 ## Documentation
 - [Product requirements](docs/PRD.md)

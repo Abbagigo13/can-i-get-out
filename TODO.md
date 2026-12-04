@@ -1,0 +1,31 @@
+# Build status
+
+## Phase 0 — Scaffold and decisions
+
+- [x] Select and document a TypeScript React/Vite frontend, Express API, npm, server-only provider access, no database for Phases 0–3, and optional wallet/share work later.
+- [x] Create app scripts, `.env.example`, `.gitignore`, route manifest, typecheck, lint, and test configuration.
+- [x] Verify a clean install, local startup, production build, and `/api/health`; no provider key is needed to render the entry state.
+
+## Phase 1 — Data contracts and provider adapters
+
+- [x] Define normalized token, market context, quote, result, and error contracts.
+- [x] Implement server-side CoinGecko token/reference and tracked-pool adapters with short caching and attribution-ready normalized output.
+- [x] Implement Jupiter Swap API v2 `/order` quote-only adapter without `taker` and without transaction construction.
+- [x] Validate Solana mint identity, positive decimal amount, token decimals, atomic conversion, no-route responses, timeouts, and rate limits.
+- [x] Add unit coverage for conversion and comparison math; provider fixture/integration coverage remains open for the next pass.
+
+## Phase 2 — Manual token check, end to end
+
+- [x] Build the mint and amount form, loading state, error state, live API request, reference value, quoted USDC output, gap, timestamps, and caveats.
+- [x] Keep the pasted mint and amount path complete without a wallet; no signature or transaction is requested.
+
+## Phase 3 — CoinGecko context and explanation
+
+- [x] Show tracked pool count, reported volume, reserve context, CoinGecko observation time, and the aggregation/non-executable-depth definition.
+- [x] Keep partial market context from breaking the quote result.
+
+## Later phases
+
+- [ ] Wallet-assisted read-only token selection without signatures.
+- [ ] 1200 × 675 share card, explicit personal-amount choice, opaque snapshot links, and social preview metadata.
+- [ ] Full provider-mocked integration suite, accessibility/mobile rehearsal, and demo capture.

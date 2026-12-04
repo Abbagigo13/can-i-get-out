@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './styles.css';
+import { USDC_MINT } from '../shared/contracts';
+
+type Result = any;
+const exampleMint = 'So11111111111111111111111111111111111111112';
+
+function money(value?: string, digits = 2) { return value ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: digits }).format(Number(value)) : '—'; }
+function compact(value?: string) { return value ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value)) : '—'; }
+
+function App() {
+  const [mint, setMint] = useState('');
+  const [amount, setAmount] = useState('1000');
+  const [result, setResult] = useState<Result>();
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function check() {
+    setLoading(true); setError('');
+    try {
+      const response = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ network: 'solana', mint, amount, amountUnit: 'token', outputMint: USDC_MINT }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message ?? 'Check failed');
+      setResult(data);
+    } catch (e) { setResult(undefined); setError(e instanceof Error ? e.message : 'Check failed'); }
+    finally { setLoading(false); }
+  }
+
+  return <div className="app-shell">
+    <header className="nav"><a className="brand" href="#top"><span className="brand-mark">↗</span><span>CAN I GET OUT?</span></a><span className="nav-note">SOLANA EXIT CHECK</span><button className="wallet-btn" type="button" disabled>Connect wallet <span>soon</span></button></header>
+    <main id="top">
+      <section className="hero">
+        <div className="eyebrow">QUOTE-ONLY EXITABILITY ANALYTICS</div>
+        <h1>What does your<br /><em>exit</em> actually say?</h1>
+        <p className="lede">Compare a current Jupiter route quote with the CoinGecko reference value for a specific Solana token amount.</p>
+        <div className="signal-row"><span><i className="live-dot" /> No wallet required</span><span>Never signs a trade</span><span>USDC destination</span></div>
+      </section>
+
+      <section className="check-card" aria-labelledby="check-title">
+        <div className="card-heading"><div><div className="eyebrow">START A CHECK</div><h2 id="check-title">Enter a mint and amount</h2></div><span className="step">01 / 03</span></div>
+        <div className="form-grid">
+          <label>Solana token mint<input value={mint} onChange={e => setMint(e.target.value)} placeholder="Paste a Solana mint address" autoComplete="off" /></label>
+          <label>Amount to assess<div className="amount-input"><input value={amount} onChange={e => setAmount(e.target.value)} inputMode="decimal" placeholder="1000" /><span>tokens</span></div></label>
+          <button className="primary" type="button" onClick={check} disabled={loading || !mint || !amount}>{loading ? 'Checking providers…' : 'Run exit check ↗'}</button>
+        </div>
+        <div className="form-helper">Use the mint address as identity. A ticker alone is never enough.</div>
+        {error && <div className="error" role="alert"><strong>Could not complete the check.</strong> {error}</div>}
+      </section>
+
+      {!result && !loading && <section className="empty-state"><div className="empty-icon">⌁</div><h2>Your comparison will land here.</h2><p>We’ll show the reference value, quoted USDC proceeds, the gap between them, and the market context behind the route.</p><button className="text-btn" type="button" onClick={() => setMint(exampleMint)}>Use a known Solana mint as a starting point ↗</button></section>}
+      {loading && <section className="result-card loading-card"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton short" /></section>}
+      {result && <ResultView result={result} />}
+    </main>
+    <footer><div><strong>CAN I GET OUT?</strong><span>Evidence before certainty.</span></div><p>Indicative only. Quotes and market conditions can change before execution.</p><p>CoinGecko data is attributed where shown · Jupiter quote-only route</p></footer>
+  </div>
+}
+
+function ResultView({ result }: { result: Result }) {
+  const { token, reference, quote, comparison, marketContext } = result;
+  const gap = Number(comparison?.gapPct ?? 0);
+  return <section className="result-layout" aria-live="polite">
+    <div className="result-card main-result"><div className="result-top"><div><div className="eyebrow">INDICATIVE PROCEEDS · LIVE ROUTE QUOTE</div><h2>{money(quote?.outputAmountUi)} <small>USDC</small></h2></div><span className="status-pill"><i className="live-dot" /> live</span></div><div className={`gap ${gap < 0 ? 'negative' : 'positive'}`}>{gap >= 0 ? '+' : ''}{gap.toFixed(2)}% <span>vs. {money(reference?.valueUsd)} CoinGecko reference</span></div><p className="result-copy">For <strong>{amountLabel(token, quote)}</strong> at a reference price of {money(reference?.priceUsd, 6)} per token.</p><div className="meta-row"><span>Jupiter quote · quote only</span><span>{new Date(quote?.quotedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div></div>
+    <aside className="result-side"><div className="mini-panel"><div className="panel-title">THE GAP</div><div className="big-number">{money(comparison?.gapUsd)}</div><div className="muted">quoted USDC output minus reference value</div></div><div className="mini-panel"><div className="panel-title">COINGECKO ON-CHAIN CONTEXT</div><div className="metrics"><Metric value={String(marketContext?.poolCount ?? '—')} label="tracked pools" /><Metric value={compact(marketContext?.volume24hUsd)} label="24h volume" /><Metric value={compact(marketContext?.trackedReserveUsd)} label="reported reserve" /></div><p className="fine-print">Reserve is market context, not guaranteed executable depth.</p></div></aside>
+    <div className="disclosure"><span>Mint</span><code>{token.mint}</code><span className="source">CoinGecko observed {new Date(token.observedAt).toLocaleString()}</span></div><div className="warning"><strong>Indicative, not guaranteed.</strong> Route conditions can change. No transaction was signed or submitted.</div>
+  </section>
+}
+function Metric({ value, label }: { value: string; label: string }) { return <div><strong>{value}</strong><span>{label}</span></div>; }
+function amountLabel(token: any, quote: any) { return `${Number(quote?.inputAmountRaw) / 10 ** (token.decimals || 0)} ${token.symbol || 'tokens'}`; }
+
+createRoot(document.getElementById('root')!).render(<App />);

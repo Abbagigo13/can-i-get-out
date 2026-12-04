@@ -2,7 +2,7 @@
 
 ## Current state
 
-The project folder currently contains Markdown documentation and a static card mockup. There is no app scaffold, package manifest, executable development server or verified install command yet. Do not treat the proposed commands below as runnable until a framework is chosen and the project is scaffolded.
+The repository now contains a TypeScript React/Vite client and Express server. The manual mint-and-amount check is implemented through Phase 3: CoinGecko and Jupiter access stays server-side, and the browser renders an honest empty state without credentials.
 
 ## Planned prerequisites
 
@@ -19,26 +19,26 @@ Select and document versions when the app scaffold is created. Expected categori
 The application should use a committed `.env.example` containing placeholders, never real keys. Proposed variables:
 
 ```dotenv
-APP_BASE_URL=http://localhost:3000
-COINGECKO_API_BASE=https://pro-api.coingecko.com/api/v3
-COINGECKO_API_KEY=replace_with_your_own_key
+APP_BASE_URL=http://localhost:5173
+PORT=8787
+COINGECKO_API_BASE=https://api.coingecko.com/api/v3
+COINGECKO_API_KEY=
 JUPITER_API_BASE=https://api.jup.ag/swap/v2
 JUPITER_API_KEY=
-SOLANA_RPC_URL=
-DATABASE_URL=
+DEMO_MODE=false
 ```
 
 `JUPITER_API_KEY` may be empty for local smoke testing if current Jupiter keyless limits permit it. Do not rely on keyless limits for production. `SOLANA_RPC_URL` and `DATABASE_URL` should remain unset if the selected wallet and snapshot implementation does not require them.
 
-## After the application scaffold exists
+## Verified commands
 
-The root README must replace this section with verified commands for:
+The root README contains the same verified commands for:
 
 1. Clone the repository.
-2. Install dependencies using the committed lockfile.
-3. Copy `.env.example` to the local environment file and add personal credentials.
-4. Start the development server.
-5. Run tests, lint and type checks.
+2. Install dependencies using the committed lockfile with `npm install`.
+3. Copy `.env.example` to `.env` and add personal credentials.
+4. Start the development server with `npm run dev`.
+5. Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
 
 The README must identify which providers are needed for each mode. A UI-only demo with explicit fixture data may run without credentials, but fixtures must be labeled `DEMO` and must not be returned by live endpoints.
 
