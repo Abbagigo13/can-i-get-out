@@ -21,12 +21,25 @@ export type NormalizedToken = {
   source: 'coingecko';
 };
 
+export type PoolActivity24h = { buys?: number; sells?: number; total?: number };
+
+export type MarketPool = {
+  poolId: string;
+  dexId?: string;
+  reserveUsd?: string;
+  volume24hUsd?: string;
+  activity24h?: PoolActivity24h;
+  lastTradeAt?: string;
+};
+
 export type MarketContext = {
   poolCount: number;
   volume24hUsd?: string;
-  trackedReserveUsd?: string;
-  transactions24h?: number;
+  trackedLiquidityUsd?: string;
+  activity24h?: PoolActivity24h;
+  pools: MarketPool[];
   aggregation: string;
+  liquidityDefinition: string;
   observedAt: string;
   source: 'coingecko';
 };

@@ -122,8 +122,13 @@ Response:
   "marketContext": {
     "poolCount": 3,
     "volume24hUsd": "1800000",
-    "trackedReserveUsd": "240000",
-    "aggregation": "sum of distinct returned pool reserve values",
+    "trackedLiquidityUsd": "240000",
+    "activity24h": { "buys": 120, "sells": 98, "total": 218 },
+    "pools": [
+      { "poolId": "orca_pool_1", "dexId": "orca", "reserveUsd": "140000", "volume24hUsd": "1100000", "activity24h": { "buys": 80, "sells": 60, "total": 140 } }
+    ],
+    "aggregation": "sum of distinct returned CoinGecko tracked-pool values; fields missing from a pool are omitted",
+    "liquidityDefinition": "CoinGecko-reported pool reserve/liquidity context, not guaranteed executable depth",
     "observedAt": "2026-12-04T11:49:00Z"
   },
   "warnings": ["Indicative quote; execution is not guaranteed."]

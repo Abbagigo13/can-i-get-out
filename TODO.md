@@ -21,8 +21,11 @@
 
 ## Phase 3 — CoinGecko context and explanation
 
-- [x] Show tracked pool count, reported volume, reserve context, CoinGecko observation time, and the aggregation/non-executable-depth definition.
+- [x] Show tracked pool count, reported volume, reserve/liquidity context, 24h buy/sell activity, CoinGecko observation time, and the aggregation/non-executable-depth definition.
+- [x] De-duplicate tracked pools and normalize nested CoinGecko volume/transaction fields without filling missing metrics with zeros.
+- [x] Show a compact tracked-pool breakdown with pool identifiers, DEX labels, reported liquidity, and 24h volume.
 - [x] Keep partial market context from breaking the quote result.
+- [x] Add fixture-driven normalization tests for duplicate pools, nested activity fields, and missing metrics.
 
 ## Later phases
 
