@@ -29,7 +29,7 @@ The MVP is non-custodial and quote-only. It does not need user accounts to perfo
 - Share URLs use random opaque IDs; do not include wallet address, raw amount, private query or API key in path/query parameters.
 - Public snapshots contain only the token mint, public market result, chosen share fields, timestamps, sources, methodology version and expiry/retention metadata.
 - Public token mints are not private information, but wallet holdings can be sensitive; avoid linking them.
-- Define snapshot retention and removal behavior before launch.
+- MVP snapshots are retained in memory for 24 hours and are pruned on access/create; process restarts remove them. A production deployment needs durable storage, deletion controls, rate limiting, and abuse monitoring before treating links as permanent.
 
 ## Input and output protection
 

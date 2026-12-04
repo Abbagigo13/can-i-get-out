@@ -6,6 +6,8 @@ import { checkSchema, USDC_MINT } from './lib/validation.js';
 import { calculateComparison, toAtomicUnits } from './lib/math.js';
 import { getToken, getContext } from './providers/coingecko.js';
 import { getSellQuote } from './providers/jupiter.js';
+import { createSnapshot, getSnapshot } from './lib/snapshots.js';
+import { buildShareSvg } from '../shared/share.js';
 
 const app = express();
 app.use(express.json({ limit: '20kb' }));
@@ -16,6 +18,31 @@ const config = {
 };
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+app.post('/api/share', (req, res) => {
+  try {
+    if (!req.body?.result || typeof req.body.includePersonalAmount !== 'boolean') return res.status(400).json({ status: 'error', error: { code: 'INVALID_SHARE_REQUEST', message: 'A completed result and explicit share mode are required.' } });
+    const snapshot = createSnapshot({ result: req.body.result, includePersonalAmount: req.body.includePersonalAmount });
+    const baseUrl = process.env.APP_BASE_URL ?? `${req.protocol}://${req.get('host')}`;
+    snapshot.liveUrl = `${baseUrl}/share/${snapshot.id}`;
+    snapshot.cardUrl = `${baseUrl}/api/share/${snapshot.id}/card.svg`;
+    return res.status(201).json({ status: 'ok', snapshot });
+  } catch {
+    return res.status(400).json({ status: 'error', error: { code: 'INVALID_SHARE_REQUEST', message: 'The result could not be validated for sharing.' } });
+  }
+});
+app.get('/api/share/:id', (req, res) => {
+  const snapshot = getSnapshot(req.params.id);
+  if (!snapshot) return res.status(404).json({ status: 'error', error: { code: 'SHARE_NOT_FOUND', message: 'This snapshot has expired or is unavailable.' } });
+  const baseUrl = process.env.APP_BASE_URL ?? `${req.protocol}://${req.get('host')}`;
+  snapshot.liveUrl ??= `${baseUrl}/share/${snapshot.id}`;
+  snapshot.cardUrl ??= `${baseUrl}/api/share/${snapshot.id}/card.svg`;
+  return res.json({ status: 'ok', snapshot });
+});
+app.get('/api/share/:id/card.svg', (req, res) => {
+  const snapshot = getSnapshot(req.params.id);
+  if (!snapshot) return res.status(404).type('text').send('Snapshot not found');
+  return res.type('image/svg+xml').set('Cache-Control', 'public, max-age=300').send(buildShareSvg(snapshot));
+});
 app.post('/api/check', async (req, res) => {
   const requestId = crypto.randomUUID();
   const parsed = checkSchema.safeParse(req.body);

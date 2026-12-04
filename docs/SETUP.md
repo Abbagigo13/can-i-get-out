@@ -2,7 +2,7 @@
 
 ## Current state
 
-The repository now contains a TypeScript React/Vite client and Express server. The manual mint-and-amount check is implemented through Phase 3: CoinGecko and Jupiter access stays server-side, and the browser renders an honest empty state without credentials.
+The repository contains a TypeScript React/Vite client and Express server. The manual mint-and-amount check, CoinGecko/Jupiter context, optional read-only wallet selection, and Phase 6 share snapshots are implemented. CoinGecko and Jupiter access stays server-side, and the browser renders an honest empty state without credentials.
 
 ## Planned prerequisites
 
@@ -57,4 +57,9 @@ The README must identify which providers are needed for each mode. A UI-only dem
 - [ ] No secret is required to render the landing/empty state.
 - [ ] Provider credentials are only read server-side.
 - [ ] Mock mode is explicit, labeled, and isolated from production configuration.
+- [x] Share snapshots are public-field-only, opaque, and retained in memory for 24 hours in the MVP.
 - [ ] README commands have been run by someone other than the implementer.
+
+## Share snapshot behavior
+
+`POST /api/share` creates an opaque timestamped snapshot and `GET /api/share/:id` serves it until its 24-hour expiry. Snapshots are intentionally in-memory for this MVP: deployments should use durable storage plus deletion/abuse controls before relying on links across process restarts. Standard share mode omits the selected amount; the user must explicitly enable the personal-amount checkbox. Wallet addresses and wallet balance lists are never copied into snapshot JSON, SVG cards, URLs, or server logs.

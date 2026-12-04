@@ -147,11 +147,15 @@ Validation rules:
 
 ### `GET /api/share/:id`
 
-Returns a persisted, timestamped public snapshot by opaque ID. The record must not include a wallet public key, wallet balance list, provider credential, or private notes. Sharing a personal amount requires explicit selection by the user.
+Returns a timestamped public snapshot by opaque ID. The current MVP stores snapshots in memory for 24 hours; a process restart removes them. The record does not include a wallet public key, wallet balance list, provider credential, or private notes. Sharing a personal amount requires explicit selection by the user.
+
+Successful responses contain `status: "ok"` and a `snapshot` with `id`, `mode`, `createdAt`, `expiresAt`, token identity, public reference/quote/comparison fields, and absolute `cardUrl`/`liveUrl` values. Standard snapshots omit `amountLabel`; personal snapshots include it only after explicit opt-in.
+
+`GET /api/share/:id/card.svg` returns the same frozen public result as a 1200 × 675 SVG social card. It is cacheable for five minutes while the snapshot itself remains valid. Missing or expired IDs return `404 SHARE_NOT_FOUND` for JSON and a generic text response for the SVG route.
 
 ### `POST /api/share`
 
-Creates a share snapshot from a validated result. Server revalidates fields, strips private data, generates an unguessable identifier, and applies retention rules.
+Creates a share snapshot from a completed result. The request is `{ "result": <CheckResult>, "includePersonalAmount": false }`; the boolean is mandatory so the privacy choice is explicit. The server copies only public result fields, validates the Solana mint, strips wallet/private data, generates an unguessable identifier, and applies 24-hour in-memory retention. A `201` response includes the `snapshot` object with `liveUrl` and `cardUrl`.
 
 ### `GET /api/health`
 

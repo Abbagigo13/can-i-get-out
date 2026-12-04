@@ -2,7 +2,7 @@
 
 **A wallet-aware Solana exitability check that compares a token’s chart price with a fresh, size-specific sell quote.**
 
-> **Project status:** runnable Phase 0–5 MVP scaffold. The app supports a manual mint-and-amount flow, server-side CoinGecko/Jupiter adapters, quote/reference comparison, CoinGecko pool context, and optional read-only Phantom/Solflare token selection. Share snapshots remain a later phase. Numbers shown in the wireframe are illustrative sample values, not live market data.
+> **Project status:** runnable Phase 0–6 MVP. The app supports a manual mint-and-amount flow, server-side CoinGecko/Jupiter adapters, quote/reference comparison, CoinGecko pool context, optional read-only Phantom/Solflare token selection, and timestamped share snapshots. Snapshot links are an in-memory 24-hour MVP feature; numbers shown in the wireframe are illustrative sample values, not live market data.
 
 ## The problem
 
@@ -120,6 +120,8 @@ npm start
 Set `COINGECKO_API_KEY` for the authenticated CoinGecko plan available to you. Jupiter quote-only requests can run keyless within its current rate limit, but `JUPITER_API_KEY` is recommended for production. The server reads both keys; they are never bundled into the browser. Never put a real key in source control.
 
 The optional wallet selector uses `VITE_SOLANA_RPC_URL` for browser-side parsed SPL-token balance reads. It supports Phantom and Solflare, does not request a signature, and never sends wallet addresses or balances to the check API. The pasted mint-and-amount flow remains complete without a wallet.
+
+Share snapshots are created from the result screen. The standard mode hides the selected amount; enabling **Include my selected amount** is an explicit opt-in. A snapshot contains the mint, public result fields, timestamps, sources, caveats, and a random opaque ID, but no wallet address or balance list. The MVP retains snapshots in memory for 24 hours, so a process restart can make an otherwise unexpired link unavailable.
 
 ## Documentation
 - [Product requirements](docs/PRD.md)

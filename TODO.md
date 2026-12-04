@@ -36,6 +36,6 @@
 
 ## Later phases
 
-- [ ] Wallet-assisted read-only token selection without signatures.
-- [ ] 1200 × 675 share card, explicit personal-amount choice, opaque snapshot links, and social preview metadata.
+- [x] 1200 × 675 SVG share card, explicit personal-amount choice, opaque snapshot links, preview/download/copy/native-share actions, and timestamped snapshot pages.
+- [ ] Durable snapshot storage and social preview metadata beyond the current in-memory 24-hour MVP retention.
 - [ ] Full provider-mocked integration suite, accessibility/mobile rehearsal, and demo capture.

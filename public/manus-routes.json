@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"Can I Get Out?"}]}
+{"routes":[{"path":"/","title":"Can I Get Out?"},{"path":"/share/:id","title":"Shared Exit Check"}]}

@@ -6,6 +6,8 @@ import { SolflareWalletAdapter } from '@solana/wallet-adapter-solflare';
 import './styles.css';
 import { USDC_MINT } from '../shared/contracts';
 import { WalletSelector } from './wallet/WalletSelector';
+import { ShareModal } from './ShareModal';
+import { SnapshotPage } from './SnapshotPage';
 
 type Result = any;
 const exampleMint = 'So11111111111111111111111111111111111111112';
@@ -19,6 +21,7 @@ function App() {
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   async function check() {
     setLoading(true); setError('');
@@ -55,13 +58,14 @@ function App() {
 
       {!result && !loading && <section className="empty-state"><div className="empty-icon">⌁</div><h2>Your comparison will land here.</h2><p>We’ll show the reference value, quoted USDC proceeds, the gap between them, and the market context behind the route.</p><button className="text-btn" type="button" onClick={() => setMint(exampleMint)}>Use a known Solana mint as a starting point ↗</button></section>}
       {loading && <section className="result-card loading-card"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton short" /></section>}
-      {result && <ResultView result={result} />}
+      {result && <ResultView result={result} onShare={() => setShareOpen(true)} />}
     </main>
     <footer><div><strong>CAN I GET OUT?</strong><span>Evidence before certainty.</span></div><p>Indicative only. Quotes and market conditions can change before execution.</p><p>CoinGecko data is attributed where shown · Jupiter quote-only route</p></footer>
+    {shareOpen && result && <ShareModal result={result} onClose={() => setShareOpen(false)} />}
   </div>
 }
 
-function ResultView({ result }: { result: Result }) {
+function ResultView({ result, onShare }: { result: Result; onShare: () => void }) {
   const { token, reference, quote, comparison, marketContext } = result;
   const gap = Number(comparison?.gapPct ?? 0);
   const activity = marketContext?.activity24h;
@@ -69,7 +73,7 @@ function ResultView({ result }: { result: Result }) {
     <div className="result-card main-result"><div className="result-top"><div><div className="eyebrow">INDICATIVE PROCEEDS · LIVE ROUTE QUOTE</div><h2>{money(quote?.outputAmountUi)} <small>USDC</small></h2></div><span className="status-pill"><i className="live-dot" /> live</span></div><div className={`gap ${gap < 0 ? 'negative' : 'positive'}`}>{gap >= 0 ? '+' : ''}{gap.toFixed(2)}% <span>vs. {money(reference?.valueUsd)} CoinGecko reference</span></div><p className="result-copy">For <strong>{amountLabel(token, quote)}</strong> at a reference price of {money(reference?.priceUsd, 6)} per token.</p><div className="meta-row"><span>Jupiter quote · quote only</span><span>{new Date(quote?.quotedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></div></div>
     <aside className="result-side"><div className="mini-panel"><div className="panel-title">THE GAP</div><div className="big-number">{money(comparison?.gapUsd)}</div><div className="muted">quoted USDC output minus reference value</div></div><div className="mini-panel"><div className="panel-title">COINGECKO ON-CHAIN CONTEXT</div><div className="metrics"><Metric value={String(marketContext?.poolCount ?? '—')} label="tracked pools" /><Metric value={compact(marketContext?.volume24hUsd)} label="24h volume" /><Metric value={compact(marketContext?.trackedLiquidityUsd)} label="reported liquidity" /></div><div className="activity-row"><span>24h activity</span><strong>{activityLabel(activity)}</strong></div><p className="fine-print">{marketContext?.liquidityDefinition ?? 'Tracked-pool liquidity is market context, not guaranteed executable depth.'}</p></div></aside>
     <div className="pool-panel"><div className="panel-title">TRACKED POOL BREAKDOWN</div><div className="pool-list">{marketContext?.pools?.length ? marketContext.pools.slice(0, 5).map((pool: any) => <div className="pool-row" key={pool.poolId}><code>{shortPool(pool.poolId)}</code><span>{pool.dexId ?? 'DEX not reported'}</span><strong>{compact(pool.reserveUsd)} liquidity</strong><strong>{compact(pool.volume24hUsd)} / 24h</strong></div>) : <div className="muted">CoinGecko returned no pool-level fields for this observation.</div>}</div><p className="fine-print">{marketContext?.aggregation ?? 'No pool aggregation available.'} · observed {marketContext?.observedAt ? new Date(marketContext.observedAt).toLocaleString() : '—'}</p></div>
-    <div className="disclosure"><span>Mint</span><code>{token.mint}</code><span className="source">CoinGecko observed {new Date(token.observedAt).toLocaleString()}</span></div><div className="warning"><strong>Indicative, not guaranteed.</strong> Route conditions can change. No transaction was signed or submitted.</div>
+    <div className="disclosure"><span>Mint</span><code>{token.mint}</code><span className="source">CoinGecko observed {new Date(token.observedAt).toLocaleString()}</span></div><div className="warning"><strong>Indicative, not guaranteed.</strong> Route conditions can change. No transaction was signed or submitted.</div><div className="result-actions"><button className="secondary" type="button" onClick={onShare}>Share snapshot ↗</button><span>Standard view hides your selected amount by default.</span></div>
   </section>
 }
 function Metric({ value, label }: { value: string; label: string }) { return <div><strong>{value}</strong><span>{label}</span></div>; }
@@ -77,7 +81,12 @@ function activityLabel(activity?: { buys?: number; sells?: number; total?: numbe
 function shortPool(poolId: string) { return poolId.length > 22 ? `${poolId.slice(0, 10)}…${poolId.slice(-8)}` : poolId; }
 function amountLabel(token: any, quote: any) { return `${Number(quote?.inputAmountRaw) / 10 ** (token.decimals || 0)} ${token.symbol || 'tokens'}`; }
 
+function Router() {
+  const shareMatch = window.location.pathname.match(/^\/share\/([^/]+)$/);
+  return shareMatch ? <SnapshotPage id={decodeURIComponent(shareMatch[1])} /> : <App />;
+}
+
 const rpcEndpoint = import.meta.env.VITE_SOLANA_RPC_URL ?? 'https://api.mainnet-beta.solana.com';
 const walletAdapters = [new PhantomWalletAdapter(), new SolflareWalletAdapter()];
 
-createRoot(document.getElementById('root')!).render(<ConnectionProvider endpoint={rpcEndpoint}><WalletProvider wallets={walletAdapters} autoConnect={false}><App /></WalletProvider></ConnectionProvider>);
+createRoot(document.getElementById('root')!).render(<ConnectionProvider endpoint={rpcEndpoint}><WalletProvider wallets={walletAdapters} autoConnect={false}><Router /></WalletProvider></ConnectionProvider>);
