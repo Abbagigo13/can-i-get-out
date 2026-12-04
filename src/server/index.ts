@@ -68,7 +68,7 @@ app.post('/api/check', async (req, res) => {
 });
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const clientDir = path.resolve(__dirname, '../../dist/client');
+const clientDir = path.resolve(__dirname, '../../client');
 app.use(express.static(clientDir));
 app.use((req, res, next) => {
   if (req.path.startsWith('/api')) return next();
