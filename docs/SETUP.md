@@ -25,10 +25,11 @@ COINGECKO_API_BASE=https://api.coingecko.com/api/v3
 COINGECKO_API_KEY=
 JUPITER_API_BASE=https://api.jup.ag/swap/v2
 JUPITER_API_KEY=
+VITE_SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
 DEMO_MODE=false
 ```
 
-`JUPITER_API_KEY` may be empty for local smoke testing if current Jupiter keyless limits permit it. Do not rely on keyless limits for production. `SOLANA_RPC_URL` and `DATABASE_URL` should remain unset if the selected wallet and snapshot implementation does not require them.
+`JUPITER_API_KEY` may be empty for local smoke testing if current Jupiter keyless limits permit it. Do not rely on keyless limits for production. `VITE_SOLANA_RPC_URL` is a browser-visible RPC endpoint used only for local read-only SPL-token balance discovery; it is not a secret. The wallet flow uses Phantom and Solflare adapters, does not request signatures, and does not send wallet identity or balances to the application API.
 
 ## Verified commands
 

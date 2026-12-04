@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
+import { PhantomWalletAdapter } from '@solana/wallet-adapter-phantom';
+import { SolflareWalletAdapter } from '@solana/wallet-adapter-solflare';
 import './styles.css';
 import { USDC_MINT } from '../shared/contracts';
+import { WalletSelector } from './wallet/WalletSelector';
 
 type Result = any;
 const exampleMint = 'So11111111111111111111111111111111111111112';
@@ -47,6 +51,7 @@ function App() {
         <div className="form-helper">Use the mint address as identity. A ticker alone is never enough.</div>
         {error && <div className="error" role="alert"><strong>Could not complete the check.</strong> {error}</div>}
       </section>
+      <WalletSelector onSelect={(selectedMint, selectedAmount) => { setMint(selectedMint); setAmount(selectedAmount); setError(''); }} />
 
       {!result && !loading && <section className="empty-state"><div className="empty-icon">⌁</div><h2>Your comparison will land here.</h2><p>We’ll show the reference value, quoted USDC proceeds, the gap between them, and the market context behind the route.</p><button className="text-btn" type="button" onClick={() => setMint(exampleMint)}>Use a known Solana mint as a starting point ↗</button></section>}
       {loading && <section className="result-card loading-card"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton short" /></section>}
@@ -72,4 +77,7 @@ function activityLabel(activity?: { buys?: number; sells?: number; total?: numbe
 function shortPool(poolId: string) { return poolId.length > 22 ? `${poolId.slice(0, 10)}…${poolId.slice(-8)}` : poolId; }
 function amountLabel(token: any, quote: any) { return `${Number(quote?.inputAmountRaw) / 10 ** (token.decimals || 0)} ${token.symbol || 'tokens'}`; }
 
-createRoot(document.getElementById('root')!).render(<App />);
+const rpcEndpoint = import.meta.env.VITE_SOLANA_RPC_URL ?? 'https://api.mainnet-beta.solana.com';
+const walletAdapters = [new PhantomWalletAdapter(), new SolflareWalletAdapter()];
+
+createRoot(document.getElementById('root')!).render(<ConnectionProvider endpoint={rpcEndpoint}><WalletProvider wallets={walletAdapters} autoConnect={false}><App /></WalletProvider></ConnectionProvider>);

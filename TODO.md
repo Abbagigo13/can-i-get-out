@@ -27,6 +27,13 @@
 - [x] Keep partial market context from breaking the quote result.
 - [x] Add fixture-driven normalization tests for duplicate pools, nested activity fields, and missing metrics.
 
+## Phase 5 — Wallet-assisted selection
+
+- [x] Add optional Phantom and Solflare wallet-adapter providers with no automatic connection.
+- [x] Read parsed SPL-token balances in the browser only, aggregate multiple token accounts by mint, and let the user select a mint and amount.
+- [x] Keep the manual pasted mint-and-amount path complete when no wallet is installed or connected.
+- [x] Do not request signatures, send wallet public keys or balances to `/api/check`, log wallet details, or persist wallet state; provide disconnect/reset.
+
 ## Later phases
 
 - [ ] Wallet-assisted read-only token selection without signatures.
